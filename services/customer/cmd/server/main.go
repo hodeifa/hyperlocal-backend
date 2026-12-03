@@ -1,3 +1,4 @@
+// Package main digunakan untuk memanggil fungsi2 pada modul customer
 package main
 
 import (
@@ -7,10 +8,11 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
-	"github.com/joho/godotenv"
 
+	"github.com/joho/godotenv"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"google.golang.org/grpc"
@@ -23,6 +25,7 @@ import (
 	"github.com/hodeifa/hyperlocal-backend/pkg/database"
 	"github.com/hodeifa/hyperlocal-backend/pkg/grpcclient"
 	"github.com/hodeifa/hyperlocal-backend/pkg/logger"
+	"github.com/hodeifa/hyperlocal-backend/services/customer/internal/repository"
 
 	customerv1 "github.com/hodeifa/hyperlocal-backend/proto/customer/v1"
 	driverv1 "github.com/hodeifa/hyperlocal-backend/proto/driver/v1"
@@ -32,12 +35,11 @@ import (
 )
 
 func loadEnv() {
-	// Daftar path yang mungkin, dari yang paling spesifik ke paling umum
 	possiblePaths := []string{
-		".env",                    // Current directory
-		"../.env",                 // Parent (jika run dari cmd/)
-		"../../.env",              // Root monorepo (jika run dari services/customer/cmd/server/)
-		"../../../.env",           // Alternative jika struktur berbeda
+		".env",
+		"../.env",
+		"../../.env",
+		"../../../.env",
 	}
 
 	for _, path := range possiblePaths {
@@ -46,9 +48,6 @@ func loadEnv() {
 			return
 		}
 	}
-
-	// Jika tidak ada file .env yang ditemukan, tidak error
-	// Karena di production biasanya env vars di-inject via Docker/Kubernetes
 	fmt.Println("ℹ️  No .env file found. Using system environment variables.")
 }
 
@@ -77,9 +76,10 @@ func buildDatabaseURL() string {
 }
 
 func main() {
-	// ⚠️ WAJIB: Load env vars dulu sebelum baca konfigurasi apa pun
+	// 1. Load environment variables
 	loadEnv()
-	// 1. Initialize Logger
+
+	// 2. Initialize Logger
 	log := logger.NewLogger(logger.Config{
 		ServiceName:  "customer-service",
 		IsProduction: os.Getenv("ENV") == "production",
@@ -88,9 +88,8 @@ func main() {
 	defer log.Sync()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
 
-	// 2. Initialize Database
+	// 3. Initialize Database
 	db, err := database.New(ctx, database.Config{
 		URL:             buildDatabaseURL(),
 		MaxConns:        10,
@@ -99,12 +98,14 @@ func main() {
 		MaxConnIdleTime: 5 * time.Minute,
 	}, log)
 	if err != nil {
+		//nolint:gocritic // exitAfterDefer: log.Fatal is acceptable during main() initialization
 		log.Fatal("failed to connect to database", zap.Error(err))
 	}
+	defer cancel()
 	defer db.Close()
 	log.Info("Database connected successfully")
 
-	// 3. Initialize Cache
+	// 4. Initialize Cache (Redis)
 	cacheClient, err := cache.NewClient(cache.Config{
 		Host:     getEnv("REDIS_HOST", "localhost"),
 		Port:     getEnv("REDIS_PORT", "6379"),
@@ -112,22 +113,24 @@ func main() {
 		DB:       0,
 	})
 	if err != nil {
+		//nolint:gocritic // exitAfterDefer: log.Fatal is acceptable during main() initialization
 		log.Fatal("failed to connect to Redis", zap.Error(err))
 	}
 	defer cacheClient.Close()
 	log.Info("Redis connected successfully")
 
-	// 4. Initialize gRPC Client to Driver Service
+	// 5. Initialize gRPC Client to Driver Service
 	driverAddr := fmt.Sprintf("%s:%s",
 		getEnv("DRIVER_SERVICE_HOST", "localhost"),
 		getEnv("DRIVER_SERVICE_GRPC_PORT", "50052"),
 	)
 
-	// [FIX] Gabungkan DefaultDialOptions dengan insecure credentials menjadi satu slice
-	opts := append(grpcclient.DefaultDialOptions, grpc.WithTransportCredentials(insecure.NewCredentials()))
-	
+	opts := make([]grpc.DialOption, 0, len(grpcclient.DefaultDialOptions)+1)
+	opts = append(opts, grpcclient.DefaultDialOptions...)
+	opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	driverConn, err := grpc.NewClient(driverAddr, opts...)
 	if err != nil {
+		//nolint:gocritic // exitAfterDefer: log.Fatal is acceptable during main() initialization
 		log.Fatal("failed to dial Driver Service", zap.Error(err))
 	}
 	defer driverConn.Close()
@@ -136,11 +139,46 @@ func main() {
 	driverCB := grpcclient.NewCircuitBreaker("driver-service")
 	log.Info("Driver Service gRPC client initialized", zap.String("address", driverAddr))
 
-	// 5. Dependency Injection
-	authUsecase := usecase.NewAuthUsecase(cacheClient, driverClient, driverCB, log)
+	// 6. Initialize Repositories
+	otpRepo := repository.NewOTPRepository(cacheClient)
+	customerRepo := repository.NewCustomerRepository(db)
+	sessionRepo := repository.NewSessionRepository(db)
+
+	// 7. Parse JWT config
+	jwtSecret := getEnv("JWT_SECRET", "")
+	if jwtSecret == "" {
+		//nolint:gocritic // exitAfterDefer: log.Fatal is acceptable during main() initialization
+		log.Fatal("JWT_SECRET is required")
+	}
+	accessExpiryH := 24
+	if v := getEnv("JWT_ACCESS_EXPIRY_HOURS", ""); v != "" {
+		if h, parseErr := strconv.Atoi(v); parseErr == nil {
+			accessExpiryH = h
+		}
+	}
+	refreshExpiryD := 90
+	if v := getEnv("JWT_REFRESH_EXPIRY_DAYS", ""); v != "" {
+		if d, parseErr := strconv.Atoi(v); parseErr == nil {
+			refreshExpiryD = d
+		}
+	}
+
+	// 8. Dependency Injection (SATU KALI SAJA)
+	authUsecase := usecase.NewAuthUsecase(
+		cacheClient,
+		driverClient,
+		driverCB,
+		log,
+		otpRepo,
+		customerRepo,
+		sessionRepo,
+		jwtSecret,
+		accessExpiryH,
+		refreshExpiryD,
+	)
 	authGRPCHandler := grpcHandler.NewAuthGRPCHandler(authUsecase)
 
-	// 6. gRPC Server Setup
+	// 9. gRPC Server Setup
 	grpcServer := grpc.NewServer(grpcclient.DefaultServerOptions...)
 	customerv1.RegisterCustomerServiceServer(grpcServer, authGRPCHandler)
 
@@ -150,11 +188,12 @@ func main() {
 
 	reflection.Register(grpcServer)
 
-	// 7. Start Listener
-	grpcHost := getEnv("CUSTOMER_SERVICE_HOST", "localhost") // ganti sesuai service
+	// 10. Start Listener
+	grpcHost := getEnv("CUSTOMER_SERVICE_HOST", "localhost")
 	grpcPort := getEnv("CUSTOMER_SERVICE_GRPC_PORT", "50051")
 	lis, err := net.Listen("tcp", fmt.Sprintf("%s:%s", grpcHost, grpcPort))
 	if err != nil {
+		//nolint:gocritic // exitAfterDefer: log.Fatal is acceptable during main() initialization
 		log.Fatal("failed to listen", zap.Error(err))
 	}
 

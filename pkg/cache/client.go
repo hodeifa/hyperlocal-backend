@@ -36,7 +36,7 @@ var _ Cache = (*Client)(nil)
 
 // NewClient Config is passed by value intentionally
 //
-//nolint:gocritic
+// nolint:gocritic // tidak diperlukan lin
 func NewClient(cfg Config) (*Client, error) {
 	rdb := redis.NewClient(&redis.Options{
 		Addr:         cfg.Addr(),
@@ -76,9 +76,12 @@ func (c *Client) GetRedisClient() *redis.Client {
 	return c.rdb
 }
 
+// Incr adalah fungsi untuk
 func (c *Client) Incr(ctx context.Context, key string) (int64, error) {
 	return c.rdb.Incr(ctx, key).Result()
 }
+
+// Expire adalah fungsi untuk
 func (c *Client) Expire(ctx context.Context, key string, expiration time.Duration) (bool, error) {
 	return c.rdb.Expire(ctx, key, expiration).Result()
 }

@@ -29,7 +29,7 @@ func TestClientInfoSetsValidValues(t *testing.T) {
 		c.Status(http.StatusOK)
 	})
 
-	req := httptest.NewRequest(http.MethodGet, "/ping", nil)
+	req := httptest.NewRequest(http.MethodGet, "/ping", http.NoBody)
 	req.Header.Set(HeaderAppVersion, "1.2.3")
 	req.Header.Set(HeaderPlatform, "ANDROID")
 	req.Header.Set(HeaderOSVersion, "14")
@@ -84,7 +84,7 @@ func TestClientInfoDefaultsWhenHeadersMissing(t *testing.T) {
 		c.Status(http.StatusOK)
 	})
 
-	req := httptest.NewRequest(http.MethodGet, "/ping", nil)
+	req := httptest.NewRequest(http.MethodGet, "/ping", http.NoBody)
 	w := httptest.NewRecorder()
 
 	router.ServeHTTP(w, req)
@@ -129,7 +129,7 @@ func TestClientInfoNormalizesInvalidValues(t *testing.T) {
 		c.Status(http.StatusOK)
 	})
 
-	req := httptest.NewRequest(http.MethodGet, "/ping", nil)
+	req := httptest.NewRequest(http.MethodGet, "/ping", http.NoBody)
 	req.Header.Set(HeaderPlatform, "web")
 	req.Header.Set(HeaderBuild, "staging")
 

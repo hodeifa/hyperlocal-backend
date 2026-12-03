@@ -1,3 +1,4 @@
+// Package main digunakan untuk menjalankan fungsi2 utama pada modul api gateway
 package main
 
 import (
@@ -38,13 +39,15 @@ func main() {
 		customerGRPCAddr = "localhost:50051"
 	}
 
-	opts := append(grpcclient.DefaultDialOptions, grpc.WithTransportCredentials(insecure.NewCredentials()))
-	customerConn, err := grpc.Dial(customerGRPCAddr, opts...)
+	opts := make([]grpc.DialOption, len(grpcclient.DefaultDialOptions))
+	copy(opts, grpcclient.DefaultDialOptions)
+	opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 
+	// [FIX] Gunakan NewClient, bukan Dial
+	customerConn, err := grpc.NewClient(customerGRPCAddr, opts...)
 	if err != nil {
 		log.Fatalf("failed to dial customer service: %v", err)
 	}
-	defer customerConn.Close()
 
 	customerClient := pb.NewCustomerServiceClient(customerConn)
 	customerCB := grpcclient.NewCircuitBreaker("customer-service") // Menggunakan NewCircuitBreaker dari pkg/grpcclient

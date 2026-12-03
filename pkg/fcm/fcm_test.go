@@ -78,6 +78,7 @@ func TestSendToDriver_Success(t *testing.T) {
 
 	mockFetcher.On("GetDriverFCMToken", mock.Anything, "driver-123").Return("driver-token-abc", nil)
 	mockSender.On("Send", mock.Anything, mock.MatchedBy(func(msg *messaging.Message) bool {
+		//nolint:staticcheck // msg.Token deprecated tapi masih didukung Firebase SDK
 		return msg.Token == "driver-token-abc" && msg.Data["deep_link"] == "hmitra://order/1"
 	})).Return("msg-id-123", nil)
 
@@ -139,6 +140,7 @@ func TestSendToCustomer_Success(t *testing.T) {
 
 	mockFetcher.On("GetCustomerFCMToken", mock.Anything, "cust-123").Return("cust-token-xyz", nil)
 	mockSender.On("Send", mock.Anything, mock.MatchedBy(func(msg *messaging.Message) bool {
+		//nolint:staticcheck // msg.Token deprecated tapi masih didukung Firebase SDK
 		return msg.Token == "cust-token-xyz" && msg.Data["deep_link"] == "hcust://order/1"
 	})).Return("msg-id-456", nil)
 

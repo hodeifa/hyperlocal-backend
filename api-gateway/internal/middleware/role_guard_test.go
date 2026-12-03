@@ -9,7 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func equalStringSlice(t *testing.T, got []string, want []string) bool {
+func equalStringSlice(t *testing.T, got, want []string) bool {
 	t.Helper()
 
 	if len(got) != len(want) {
@@ -46,6 +46,7 @@ func TestSortedPrefixesFromLongestFirst(t *testing.T) {
 }
 
 func TestFindAllowedRolesCurrentPR(t *testing.T) {
+	//nolint:govet // fieldalignment: mengorbankan 8 byte demi keterbacaan struct test
 	tests := []struct {
 		name      string
 		path      string
@@ -130,7 +131,7 @@ func TestFindAllowedRolesOverlappingRoutes(t *testing.T) {
 	}
 }
 
-func setupRoleGuardRouter(route string, role string, includeRole bool) *gin.Engine {
+func setupRoleGuardRouter(route, role string, includeRole bool) *gin.Engine {
 	gin.SetMode(gin.TestMode)
 
 	router := gin.New()
@@ -155,7 +156,7 @@ func setupRoleGuardRouter(route string, role string, includeRole bool) *gin.Engi
 func TestRoleGuardAllowsCustomer(t *testing.T) {
 	router := setupRoleGuardRouter("/api/v1/customer/profile", "customer", true)
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	w := httptest.NewRecorder()
 
 	router.ServeHTTP(w, req)
@@ -168,7 +169,7 @@ func TestRoleGuardAllowsCustomer(t *testing.T) {
 func TestRoleGuardRejectsDriverOnCustomerRoute(t *testing.T) {
 	router := setupRoleGuardRouter("/api/v1/customer/profile", "driver", true)
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	w := httptest.NewRecorder()
 
 	router.ServeHTTP(w, req)
@@ -185,7 +186,7 @@ func TestRoleGuardRejectsDriverOnCustomerRoute(t *testing.T) {
 func TestRoleGuardRejectsMissingRole(t *testing.T) {
 	router := setupRoleGuardRouter("/api/v1/customer/profile", "", false)
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	w := httptest.NewRecorder()
 
 	router.ServeHTTP(w, req)
@@ -198,7 +199,7 @@ func TestRoleGuardRejectsMissingRole(t *testing.T) {
 func TestRoleGuardRejectsUnregisteredRoute(t *testing.T) {
 	router := setupRoleGuardRouter("/api/v1/unknown", "customer", true)
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/unknown", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/unknown", http.NoBody)
 	w := httptest.NewRecorder()
 
 	router.ServeHTTP(w, req)

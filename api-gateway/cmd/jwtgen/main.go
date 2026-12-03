@@ -1,3 +1,4 @@
+// Package main berfungsi untuk menjalankan dan melakukan pengujian dari module jwt
 package main
 
 import (

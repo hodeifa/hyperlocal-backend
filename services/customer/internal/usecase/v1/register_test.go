@@ -15,8 +15,8 @@ import (
 	"google.golang.org/grpc"
 
 	"github.com/hodeifa/hyperlocal-backend/pkg/cache"
-	"github.com/hodeifa/hyperlocal-backend/pkg/grpcclient"
 	apperr "github.com/hodeifa/hyperlocal-backend/pkg/errors"
+	"github.com/hodeifa/hyperlocal-backend/pkg/grpcclient"
 	pbDriver "github.com/hodeifa/hyperlocal-backend/proto/driver/v1"
 	usecase "github.com/hodeifa/hyperlocal-backend/services/customer/internal/usecase/v1"
 )
@@ -69,7 +69,7 @@ func TestRegister_Success(t *testing.T) {
 	// [FIX 2] Gunakan CircuitBreaker asli dari pkg/grpcclient, tidak perlu mock struct
 	cb := grpcclient.NewCircuitBreaker("test-driver-success")
 
-	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger)
+	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger, nil, nil, nil, "test-secret", 24, 90)
 
 	ctx := context.Background()
 	phone := "+628123456789"
@@ -103,7 +103,7 @@ func TestRegister_DualRoleDetected(t *testing.T) {
 		Return(&pbDriver.CheckPhoneExistsResponse{Exists: true}, nil)
 
 	cb := grpcclient.NewCircuitBreaker("test-driver-dual-role")
-	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger)
+	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger, nil, nil, nil, "test-secret", 24, 90)
 
 	ctx := context.Background()
 	phone := "+628123456789"
@@ -129,7 +129,7 @@ func TestRegister_RateLimitPhone(t *testing.T) {
 		Return(&pbDriver.CheckPhoneExistsResponse{Exists: false}, nil)
 
 	cb := grpcclient.NewCircuitBreaker("test-driver-rate-phone")
-	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger)
+	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger, nil, nil, nil, "test-secret", 24, 90)
 
 	ctx := context.Background()
 	phone := "+628129999999"
@@ -160,7 +160,7 @@ func TestRegister_RateLimitIP(t *testing.T) {
 		Return(&pbDriver.CheckPhoneExistsResponse{Exists: false}, nil)
 
 	cb := grpcclient.NewCircuitBreaker("test-driver-rate-ip")
-	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger)
+	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger, nil, nil, nil, "test-secret", 24, 90)
 
 	ctx := context.Background()
 	ip := "192.168.1.100"
@@ -192,7 +192,7 @@ func TestRegister_DriverServiceDown(t *testing.T) {
 		Return(nil, fmt.Errorf("connection refused"))
 
 	cb := grpcclient.NewCircuitBreaker("test-driver-down")
-	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger)
+	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger, nil, nil, nil, "test-secret", 24, 90)
 
 	ctx := context.Background()
 	phone := "+628123456789"
@@ -224,7 +224,7 @@ func TestRegister_OTPExpiry(t *testing.T) {
 		Return(&pbDriver.CheckPhoneExistsResponse{Exists: false}, nil)
 
 	cb := grpcclient.NewCircuitBreaker("test-driver-expiry")
-	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger)
+	uc := usecase.NewAuthUsecase(cacheClient, mockDriverClient, cb, logger, nil, nil, nil, "test-secret", 24, 90)
 
 	ctx := context.Background()
 	phone := "+628123456789"

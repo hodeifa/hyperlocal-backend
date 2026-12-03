@@ -40,7 +40,7 @@ func TestJWTAuthMiddleware_ValidCustomerToken(t *testing.T) {
 		t.Fatalf("failed to generate token: %v", err)
 	}
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	req.Header.Set("Authorization", "Bearer "+token)
 	w := httptest.NewRecorder()
 
@@ -60,7 +60,7 @@ func TestJWTAuthMiddleware_ValidDriverToken_CustomerRoute_Should403(t *testing.T
 		t.Fatalf("failed to generate token: %v", err)
 	}
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	req.Header.Set("Authorization", "Bearer "+token)
 	w := httptest.NewRecorder()
 
@@ -75,7 +75,7 @@ func TestJWTAuthMiddleware_ValidDriverToken_CustomerRoute_Should403(t *testing.T
 func TestJWTAuthMiddleware_MissingAuthorizationHeader(t *testing.T) {
 	router := setupJWTTestRouter(testJWTSecret)
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	// Tidak set header Authorization
 	w := httptest.NewRecorder()
 
@@ -89,7 +89,7 @@ func TestJWTAuthMiddleware_MissingAuthorizationHeader(t *testing.T) {
 func TestJWTAuthMiddleware_InvalidTokenFormat(t *testing.T) {
 	router := setupJWTTestRouter(testJWTSecret)
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	req.Header.Set("Authorization", "Bearer invalid.token.here")
 	w := httptest.NewRecorder()
 
@@ -109,7 +109,7 @@ func TestJWTAuthMiddleware_ExpiredToken(t *testing.T) {
 		t.Fatalf("failed to generate token: %v", err)
 	}
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	req.Header.Set("Authorization", "Bearer "+token)
 	w := httptest.NewRecorder()
 
@@ -129,7 +129,7 @@ func TestJWTAuthMiddleware_WrongSecret(t *testing.T) {
 		t.Fatalf("failed to generate token: %v", err)
 	}
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	req.Header.Set("Authorization", "Bearer "+token)
 	w := httptest.NewRecorder()
 
@@ -148,7 +148,7 @@ func TestJWTAuthMiddleware_NoBearerPrefix(t *testing.T) {
 		t.Fatalf("failed to generate token: %v", err)
 	}
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/customer/profile", http.NoBody)
 	// Kirim token tanpa prefix "Bearer"
 	req.Header.Set("Authorization", token)
 	w := httptest.NewRecorder()

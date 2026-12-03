@@ -1,3 +1,4 @@
+// Package main is the entry point for the Driver Service.
 package main
 
 import (
@@ -95,13 +96,14 @@ func main() {
 		MaxConnIdleTime: 5 * time.Minute,
 	}, log)
 	if err != nil {
+		//nolint:gocritic // exitAfterDefer: log.Fatal is acceptable during main() initialization
 		log.Fatal("failed to connect to database", zap.Error(err))
 	}
 	defer db.Close()
 	log.Info("Database connected successfully")
 
 	// 3. Dependency Injection
-	// TODO: Pass `db` ke handler saat implementasi asli CheckPhoneExists di Sprint 5
+	// TODO: Pass db ke handler saat CheckPhoneExists diimplementasikan di Sprint 5
 	driverGRPCHandler := grpcHandler.NewDriverGRPCHandler()
 
 	// 4. gRPC Server Setup

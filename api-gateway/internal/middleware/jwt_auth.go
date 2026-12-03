@@ -9,6 +9,12 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+// Context Keys untuk JWT — Konstanta ini yang menjadi "kontrak" dengan handler
+const (
+	CtxUserID = "user_id"
+	CtxRole   = "role"
+)
+
 // CustomClaims adalah struktur JWT claims yang digunakan di seluruh sistem.
 // Sesuai technical-strategies.md §12:
 // - Access token 24 jam
@@ -117,7 +123,8 @@ func JWTAuthMiddleware(cfg JWTAuthConfig) gin.HandlerFunc {
 		}
 
 		// 6. Isi context Gin — ini yang dibaca oleh RoleGuard
-		c.Set("user_id", claims.UserID)
+		c.Set(CtxUserID, claims.UserID)
+		c.Set(CtxRole, claims.Role)
 		SetUserRole(c, claims.Role)
 
 		c.Next()
@@ -134,7 +141,7 @@ func JWTAuthMiddleware(cfg JWTAuthConfig) gin.HandlerFunc {
 //   - expiry: 24 jam (time.Duration)
 //
 // Return: token string, error
-func GenerateAccessToken(userID string, role string, secretKey string, expiry time.Duration) (string, error) {
+func GenerateAccessToken(userID, role, secretKey string, expiry time.Duration) (string, error) {
 	now := time.Now()
 
 	claims := &CustomClaims{

@@ -21,13 +21,10 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// RegisterRequest — hanya menerima nomor HP.
-// Field 'name' sengaja tidak disertakan (reserved) karena:
-// (1) nama diminta di layar terpisah (PATCH /profile) sesuai blueprint-ui.md
-// (2) /register bersifat stateless, tidak ada INSERT ke DB di sini
+// RegisterRequest — hanya menerima nomor HP (stateless, tidak INSERT ke DB)
 type RegisterRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	PhoneNumber   string                 `protobuf:"bytes,1,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"` // Format E.164, wajib prefix +62 (divalidasi di Gateway)
+	PhoneNumber   string                 `protobuf:"bytes,1,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"` // Format E.164, wajib prefix +62
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -69,11 +66,10 @@ func (x *RegisterRequest) GetPhoneNumber() string {
 	return ""
 }
 
-// RegisterResponse — dikembalikan setelah OTP berhasil dikirim (simulasi di Sprint 4)
 type RegisterResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`                                     // Pesan sukses, misal: "OTP berhasil dikirim"
-	HasDriverRole bool                   `protobuf:"varint,2,opt,name=has_driver_role,json=hasDriverRole,proto3" json:"has_driver_role,omitempty"` // true jika nomor HP juga terdaftar di tabel drivers
+	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	HasDriverRole bool                   `protobuf:"varint,2,opt,name=has_driver_role,json=hasDriverRole,proto3" json:"has_driver_role,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -122,6 +118,426 @@ func (x *RegisterResponse) GetHasDriverRole() bool {
 	return false
 }
 
+// VerifyOTPRequest
+type VerifyOTPRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PhoneNumber   string                 `protobuf:"bytes,1,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"`
+	OtpCode       string                 `protobuf:"bytes,2,opt,name=otp_code,json=otpCode,proto3" json:"otp_code,omitempty"`
+	DeviceInfo    string                 `protobuf:"bytes,3,opt,name=device_info,json=deviceInfo,proto3" json:"device_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyOTPRequest) Reset() {
+	*x = VerifyOTPRequest{}
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyOTPRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyOTPRequest) ProtoMessage() {}
+
+func (x *VerifyOTPRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyOTPRequest.ProtoReflect.Descriptor instead.
+func (*VerifyOTPRequest) Descriptor() ([]byte, []int) {
+	return file_proto_customer_v1_customer_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *VerifyOTPRequest) GetPhoneNumber() string {
+	if x != nil {
+		return x.PhoneNumber
+	}
+	return ""
+}
+
+func (x *VerifyOTPRequest) GetOtpCode() string {
+	if x != nil {
+		return x.OtpCode
+	}
+	return ""
+}
+
+func (x *VerifyOTPRequest) GetDeviceInfo() string {
+	if x != nil {
+		return x.DeviceInfo
+	}
+	return ""
+}
+
+type VerifyOTPResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	RefreshToken  string                 `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	ExpiresIn     int32                  `protobuf:"varint,3,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	IsNewUser     bool                   `protobuf:"varint,4,opt,name=is_new_user,json=isNewUser,proto3" json:"is_new_user,omitempty"`
+	HasDriverRole bool                   `protobuf:"varint,5,opt,name=has_driver_role,json=hasDriverRole,proto3" json:"has_driver_role,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyOTPResponse) Reset() {
+	*x = VerifyOTPResponse{}
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyOTPResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyOTPResponse) ProtoMessage() {}
+
+func (x *VerifyOTPResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyOTPResponse.ProtoReflect.Descriptor instead.
+func (*VerifyOTPResponse) Descriptor() ([]byte, []int) {
+	return file_proto_customer_v1_customer_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *VerifyOTPResponse) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+func (x *VerifyOTPResponse) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
+func (x *VerifyOTPResponse) GetExpiresIn() int32 {
+	if x != nil {
+		return x.ExpiresIn
+	}
+	return 0
+}
+
+func (x *VerifyOTPResponse) GetIsNewUser() bool {
+	if x != nil {
+		return x.IsNewUser
+	}
+	return false
+}
+
+func (x *VerifyOTPResponse) GetHasDriverRole() bool {
+	if x != nil {
+		return x.HasDriverRole
+	}
+	return false
+}
+
+// RefreshTokenRequest
+type RefreshTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RefreshToken  string                 `protobuf:"bytes,1,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	DeviceInfo    string                 `protobuf:"bytes,2,opt,name=device_info,json=deviceInfo,proto3" json:"device_info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefreshTokenRequest) Reset() {
+	*x = RefreshTokenRequest{}
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefreshTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefreshTokenRequest) ProtoMessage() {}
+
+func (x *RefreshTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefreshTokenRequest.ProtoReflect.Descriptor instead.
+func (*RefreshTokenRequest) Descriptor() ([]byte, []int) {
+	return file_proto_customer_v1_customer_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *RefreshTokenRequest) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
+func (x *RefreshTokenRequest) GetDeviceInfo() string {
+	if x != nil {
+		return x.DeviceInfo
+	}
+	return ""
+}
+
+type RefreshTokenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	RefreshToken  string                 `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	ExpiresIn     int32                  `protobuf:"varint,3,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefreshTokenResponse) Reset() {
+	*x = RefreshTokenResponse{}
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefreshTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefreshTokenResponse) ProtoMessage() {}
+
+func (x *RefreshTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefreshTokenResponse.ProtoReflect.Descriptor instead.
+func (*RefreshTokenResponse) Descriptor() ([]byte, []int) {
+	return file_proto_customer_v1_customer_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *RefreshTokenResponse) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+func (x *RefreshTokenResponse) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
+func (x *RefreshTokenResponse) GetExpiresIn() int32 {
+	if x != nil {
+		return x.ExpiresIn
+	}
+	return 0
+}
+
+// RevokeAllRequest
+type RevokeAllRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CustomerId    string                 `protobuf:"bytes,1,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeAllRequest) Reset() {
+	*x = RevokeAllRequest{}
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeAllRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeAllRequest) ProtoMessage() {}
+
+func (x *RevokeAllRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeAllRequest.ProtoReflect.Descriptor instead.
+func (*RevokeAllRequest) Descriptor() ([]byte, []int) {
+	return file_proto_customer_v1_customer_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *RevokeAllRequest) GetCustomerId() string {
+	if x != nil {
+		return x.CustomerId
+	}
+	return ""
+}
+
+type RevokeAllResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeAllResponse) Reset() {
+	*x = RevokeAllResponse{}
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeAllResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeAllResponse) ProtoMessage() {}
+
+func (x *RevokeAllResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeAllResponse.ProtoReflect.Descriptor instead.
+func (*RevokeAllResponse) Descriptor() ([]byte, []int) {
+	return file_proto_customer_v1_customer_proto_rawDescGZIP(), []int{7}
+}
+
+// DebugPeekOTPRequest (development only)
+type DebugPeekOTPRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PhoneNumber   string                 `protobuf:"bytes,1,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DebugPeekOTPRequest) Reset() {
+	*x = DebugPeekOTPRequest{}
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DebugPeekOTPRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DebugPeekOTPRequest) ProtoMessage() {}
+
+func (x *DebugPeekOTPRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DebugPeekOTPRequest.ProtoReflect.Descriptor instead.
+func (*DebugPeekOTPRequest) Descriptor() ([]byte, []int) {
+	return file_proto_customer_v1_customer_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *DebugPeekOTPRequest) GetPhoneNumber() string {
+	if x != nil {
+		return x.PhoneNumber
+	}
+	return ""
+}
+
+type DebugPeekOTPResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OtpCode       string                 `protobuf:"bytes,1,opt,name=otp_code,json=otpCode,proto3" json:"otp_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DebugPeekOTPResponse) Reset() {
+	*x = DebugPeekOTPResponse{}
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DebugPeekOTPResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DebugPeekOTPResponse) ProtoMessage() {}
+
+func (x *DebugPeekOTPResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_customer_v1_customer_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DebugPeekOTPResponse.ProtoReflect.Descriptor instead.
+func (*DebugPeekOTPResponse) Descriptor() ([]byte, []int) {
+	return file_proto_customer_v1_customer_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *DebugPeekOTPResponse) GetOtpCode() string {
+	if x != nil {
+		return x.OtpCode
+	}
+	return ""
+}
+
 var File_proto_customer_v1_customer_proto protoreflect.FileDescriptor
 
 const file_proto_customer_v1_customer_proto_rawDesc = "" +
@@ -131,9 +547,42 @@ const file_proto_customer_v1_customer_proto_rawDesc = "" +
 	"\fphone_number\x18\x01 \x01(\tR\vphoneNumberJ\x04\b\x02\x10\x03\"T\n" +
 	"\x10RegisterResponse\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\tR\amessage\x12&\n" +
-	"\x0fhas_driver_role\x18\x02 \x01(\bR\rhasDriverRole2Z\n" +
+	"\x0fhas_driver_role\x18\x02 \x01(\bR\rhasDriverRole\"q\n" +
+	"\x10VerifyOTPRequest\x12!\n" +
+	"\fphone_number\x18\x01 \x01(\tR\vphoneNumber\x12\x19\n" +
+	"\botp_code\x18\x02 \x01(\tR\aotpCode\x12\x1f\n" +
+	"\vdevice_info\x18\x03 \x01(\tR\n" +
+	"deviceInfo\"\xc2\x01\n" +
+	"\x11VerifyOTPResponse\x12!\n" +
+	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12\x1d\n" +
+	"\n" +
+	"expires_in\x18\x03 \x01(\x05R\texpiresIn\x12\x1e\n" +
+	"\vis_new_user\x18\x04 \x01(\bR\tisNewUser\x12&\n" +
+	"\x0fhas_driver_role\x18\x05 \x01(\bR\rhasDriverRole\"[\n" +
+	"\x13RefreshTokenRequest\x12#\n" +
+	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\x12\x1f\n" +
+	"\vdevice_info\x18\x02 \x01(\tR\n" +
+	"deviceInfo\"}\n" +
+	"\x14RefreshTokenResponse\x12!\n" +
+	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12\x1d\n" +
+	"\n" +
+	"expires_in\x18\x03 \x01(\x05R\texpiresIn\"3\n" +
+	"\x10RevokeAllRequest\x12\x1f\n" +
+	"\vcustomer_id\x18\x01 \x01(\tR\n" +
+	"customerId\"\x13\n" +
+	"\x11RevokeAllResponse\"8\n" +
+	"\x13DebugPeekOTPRequest\x12!\n" +
+	"\fphone_number\x18\x01 \x01(\tR\vphoneNumber\"1\n" +
+	"\x14DebugPeekOTPResponse\x12\x19\n" +
+	"\botp_code\x18\x01 \x01(\tR\aotpCode2\xa4\x03\n" +
 	"\x0fCustomerService\x12G\n" +
-	"\bRegister\x12\x1c.customer.v1.RegisterRequest\x1a\x1d.customer.v1.RegisterResponseBBZ@github.com/hodeifa/hyperlocal-backend/proto/customer/v1;customerb\x06proto3"
+	"\bRegister\x12\x1c.customer.v1.RegisterRequest\x1a\x1d.customer.v1.RegisterResponse\x12J\n" +
+	"\tVerifyOTP\x12\x1d.customer.v1.VerifyOTPRequest\x1a\x1e.customer.v1.VerifyOTPResponse\x12S\n" +
+	"\fRefreshToken\x12 .customer.v1.RefreshTokenRequest\x1a!.customer.v1.RefreshTokenResponse\x12R\n" +
+	"\x11RevokeAllSessions\x12\x1d.customer.v1.RevokeAllRequest\x1a\x1e.customer.v1.RevokeAllResponse\x12S\n" +
+	"\fDebugPeekOTP\x12 .customer.v1.DebugPeekOTPRequest\x1a!.customer.v1.DebugPeekOTPResponseBBZ@github.com/hodeifa/hyperlocal-backend/proto/customer/v1;customerb\x06proto3"
 
 var (
 	file_proto_customer_v1_customer_proto_rawDescOnce sync.Once
@@ -147,16 +596,32 @@ func file_proto_customer_v1_customer_proto_rawDescGZIP() []byte {
 	return file_proto_customer_v1_customer_proto_rawDescData
 }
 
-var file_proto_customer_v1_customer_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_proto_customer_v1_customer_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_proto_customer_v1_customer_proto_goTypes = []any{
-	(*RegisterRequest)(nil),  // 0: customer.v1.RegisterRequest
-	(*RegisterResponse)(nil), // 1: customer.v1.RegisterResponse
+	(*RegisterRequest)(nil),      // 0: customer.v1.RegisterRequest
+	(*RegisterResponse)(nil),     // 1: customer.v1.RegisterResponse
+	(*VerifyOTPRequest)(nil),     // 2: customer.v1.VerifyOTPRequest
+	(*VerifyOTPResponse)(nil),    // 3: customer.v1.VerifyOTPResponse
+	(*RefreshTokenRequest)(nil),  // 4: customer.v1.RefreshTokenRequest
+	(*RefreshTokenResponse)(nil), // 5: customer.v1.RefreshTokenResponse
+	(*RevokeAllRequest)(nil),     // 6: customer.v1.RevokeAllRequest
+	(*RevokeAllResponse)(nil),    // 7: customer.v1.RevokeAllResponse
+	(*DebugPeekOTPRequest)(nil),  // 8: customer.v1.DebugPeekOTPRequest
+	(*DebugPeekOTPResponse)(nil), // 9: customer.v1.DebugPeekOTPResponse
 }
 var file_proto_customer_v1_customer_proto_depIdxs = []int32{
 	0, // 0: customer.v1.CustomerService.Register:input_type -> customer.v1.RegisterRequest
-	1, // 1: customer.v1.CustomerService.Register:output_type -> customer.v1.RegisterResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
+	2, // 1: customer.v1.CustomerService.VerifyOTP:input_type -> customer.v1.VerifyOTPRequest
+	4, // 2: customer.v1.CustomerService.RefreshToken:input_type -> customer.v1.RefreshTokenRequest
+	6, // 3: customer.v1.CustomerService.RevokeAllSessions:input_type -> customer.v1.RevokeAllRequest
+	8, // 4: customer.v1.CustomerService.DebugPeekOTP:input_type -> customer.v1.DebugPeekOTPRequest
+	1, // 5: customer.v1.CustomerService.Register:output_type -> customer.v1.RegisterResponse
+	3, // 6: customer.v1.CustomerService.VerifyOTP:output_type -> customer.v1.VerifyOTPResponse
+	5, // 7: customer.v1.CustomerService.RefreshToken:output_type -> customer.v1.RefreshTokenResponse
+	7, // 8: customer.v1.CustomerService.RevokeAllSessions:output_type -> customer.v1.RevokeAllResponse
+	9, // 9: customer.v1.CustomerService.DebugPeekOTP:output_type -> customer.v1.DebugPeekOTPResponse
+	5, // [5:10] is the sub-list for method output_type
+	0, // [0:5] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -173,7 +638,7 @@ func file_proto_customer_v1_customer_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_customer_v1_customer_proto_rawDesc), len(file_proto_customer_v1_customer_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

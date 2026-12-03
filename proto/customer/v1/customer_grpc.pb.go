@@ -19,19 +19,27 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CustomerService_Register_FullMethodName = "/customer.v1.CustomerService/Register"
+	CustomerService_Register_FullMethodName          = "/customer.v1.CustomerService/Register"
+	CustomerService_VerifyOTP_FullMethodName         = "/customer.v1.CustomerService/VerifyOTP"
+	CustomerService_RefreshToken_FullMethodName      = "/customer.v1.CustomerService/RefreshToken"
+	CustomerService_RevokeAllSessions_FullMethodName = "/customer.v1.CustomerService/RevokeAllSessions"
+	CustomerService_DebugPeekOTP_FullMethodName      = "/customer.v1.CustomerService/DebugPeekOTP"
 )
 
 // CustomerServiceClient is the client API for CustomerService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// CustomerService menangani autentikasi dan profil pelanggan
 type CustomerServiceClient interface {
-	// Register mendaftarkan nomor HP baru dan mengirim OTP.
-	// Stateless: tidak melakukan INSERT ke DB. Pembuatan row customers
-	// ditunda hingga /verify-otp setelah kepemilikan nomor terbukti.
+	// Register mendaftarkan nomor HP baru dan mengirim OTP (stateless)
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
+	// VerifyOTP memvalidasi OTP dan generate JWT tokens
+	VerifyOTP(ctx context.Context, in *VerifyOTPRequest, opts ...grpc.CallOption) (*VerifyOTPResponse, error)
+	// RefreshToken melakukan rotasi refresh token
+	RefreshToken(ctx context.Context, in *RefreshTokenRequest, opts ...grpc.CallOption) (*RefreshTokenResponse, error)
+	// RevokeAllSessions mencabut semua sesi aktif user
+	RevokeAllSessions(ctx context.Context, in *RevokeAllRequest, opts ...grpc.CallOption) (*RevokeAllResponse, error)
+	// DebugPeekOTP hanya untuk development/testing
+	DebugPeekOTP(ctx context.Context, in *DebugPeekOTPRequest, opts ...grpc.CallOption) (*DebugPeekOTPResponse, error)
 }
 
 type customerServiceClient struct {
@@ -52,16 +60,60 @@ func (c *customerServiceClient) Register(ctx context.Context, in *RegisterReques
 	return out, nil
 }
 
+func (c *customerServiceClient) VerifyOTP(ctx context.Context, in *VerifyOTPRequest, opts ...grpc.CallOption) (*VerifyOTPResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VerifyOTPResponse)
+	err := c.cc.Invoke(ctx, CustomerService_VerifyOTP_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *customerServiceClient) RefreshToken(ctx context.Context, in *RefreshTokenRequest, opts ...grpc.CallOption) (*RefreshTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RefreshTokenResponse)
+	err := c.cc.Invoke(ctx, CustomerService_RefreshToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *customerServiceClient) RevokeAllSessions(ctx context.Context, in *RevokeAllRequest, opts ...grpc.CallOption) (*RevokeAllResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RevokeAllResponse)
+	err := c.cc.Invoke(ctx, CustomerService_RevokeAllSessions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *customerServiceClient) DebugPeekOTP(ctx context.Context, in *DebugPeekOTPRequest, opts ...grpc.CallOption) (*DebugPeekOTPResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DebugPeekOTPResponse)
+	err := c.cc.Invoke(ctx, CustomerService_DebugPeekOTP_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CustomerServiceServer is the server API for CustomerService service.
 // All implementations must embed UnimplementedCustomerServiceServer
 // for forward compatibility.
-//
-// CustomerService menangani autentikasi dan profil pelanggan
 type CustomerServiceServer interface {
-	// Register mendaftarkan nomor HP baru dan mengirim OTP.
-	// Stateless: tidak melakukan INSERT ke DB. Pembuatan row customers
-	// ditunda hingga /verify-otp setelah kepemilikan nomor terbukti.
+	// Register mendaftarkan nomor HP baru dan mengirim OTP (stateless)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
+	// VerifyOTP memvalidasi OTP dan generate JWT tokens
+	VerifyOTP(context.Context, *VerifyOTPRequest) (*VerifyOTPResponse, error)
+	// RefreshToken melakukan rotasi refresh token
+	RefreshToken(context.Context, *RefreshTokenRequest) (*RefreshTokenResponse, error)
+	// RevokeAllSessions mencabut semua sesi aktif user
+	RevokeAllSessions(context.Context, *RevokeAllRequest) (*RevokeAllResponse, error)
+	// DebugPeekOTP hanya untuk development/testing
+	DebugPeekOTP(context.Context, *DebugPeekOTPRequest) (*DebugPeekOTPResponse, error)
 	mustEmbedUnimplementedCustomerServiceServer()
 }
 
@@ -74,6 +126,18 @@ type UnimplementedCustomerServiceServer struct{}
 
 func (UnimplementedCustomerServiceServer) Register(context.Context, *RegisterRequest) (*RegisterResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Register not implemented")
+}
+func (UnimplementedCustomerServiceServer) VerifyOTP(context.Context, *VerifyOTPRequest) (*VerifyOTPResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VerifyOTP not implemented")
+}
+func (UnimplementedCustomerServiceServer) RefreshToken(context.Context, *RefreshTokenRequest) (*RefreshTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RefreshToken not implemented")
+}
+func (UnimplementedCustomerServiceServer) RevokeAllSessions(context.Context, *RevokeAllRequest) (*RevokeAllResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RevokeAllSessions not implemented")
+}
+func (UnimplementedCustomerServiceServer) DebugPeekOTP(context.Context, *DebugPeekOTPRequest) (*DebugPeekOTPResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DebugPeekOTP not implemented")
 }
 func (UnimplementedCustomerServiceServer) mustEmbedUnimplementedCustomerServiceServer() {}
 func (UnimplementedCustomerServiceServer) testEmbeddedByValue()                         {}
@@ -114,6 +178,78 @@ func _CustomerService_Register_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CustomerService_VerifyOTP_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VerifyOTPRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CustomerServiceServer).VerifyOTP(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CustomerService_VerifyOTP_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CustomerServiceServer).VerifyOTP(ctx, req.(*VerifyOTPRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CustomerService_RefreshToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RefreshTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CustomerServiceServer).RefreshToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CustomerService_RefreshToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CustomerServiceServer).RefreshToken(ctx, req.(*RefreshTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CustomerService_RevokeAllSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeAllRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CustomerServiceServer).RevokeAllSessions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CustomerService_RevokeAllSessions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CustomerServiceServer).RevokeAllSessions(ctx, req.(*RevokeAllRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CustomerService_DebugPeekOTP_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DebugPeekOTPRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CustomerServiceServer).DebugPeekOTP(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CustomerService_DebugPeekOTP_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CustomerServiceServer).DebugPeekOTP(ctx, req.(*DebugPeekOTPRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CustomerService_ServiceDesc is the grpc.ServiceDesc for CustomerService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -124,6 +260,22 @@ var CustomerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Register",
 			Handler:    _CustomerService_Register_Handler,
+		},
+		{
+			MethodName: "VerifyOTP",
+			Handler:    _CustomerService_VerifyOTP_Handler,
+		},
+		{
+			MethodName: "RefreshToken",
+			Handler:    _CustomerService_RefreshToken_Handler,
+		},
+		{
+			MethodName: "RevokeAllSessions",
+			Handler:    _CustomerService_RevokeAllSessions_Handler,
+		},
+		{
+			MethodName: "DebugPeekOTP",
+			Handler:    _CustomerService_DebugPeekOTP_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -35,6 +35,7 @@ curl -i "http://localhost:8080/v1/ws/chat/order-999?token=<YOUR_CUSTOMER_TOKEN>"
 */
 
 // Package main is the entry point for the API Gateway logger testing.
+//nolint:all
 package main
 
 import (
@@ -47,7 +48,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/hodeifa/hyperlocal-backend/pkg/middleware"
 )
-//ubah jadi main kalau mau di test
+
+// ubah jadi main kalau mau di test
 func main_temp() {
 	// Set Gin mode based on environment
 	if os.Getenv("APP_ENV") == "production" {

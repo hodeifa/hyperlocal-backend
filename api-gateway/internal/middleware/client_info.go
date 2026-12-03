@@ -1,3 +1,5 @@
+// Package middleware menyediakan middleware HTTP untuk API Gateway,
+// termasuk ekstraksi client info, JWT auth, dan role guard.
 package middleware
 
 import (
@@ -6,6 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Header dan context keys untuk client info dari Flutter.
 const (
 	HeaderAppVersion = "X-App-Version"
 	HeaderPlatform   = "X-Platform"
@@ -16,6 +19,12 @@ const (
 	CtxPlatform   = "client_platform"
 	CtxOSVersion  = "client_os_version"
 	CtxBuildType  = "client_build_type"
+
+	platformUnknown = "unknown"
+	platformAndroid = "android"
+	platformIOS     = "ios"
+	buildDebug      = "debug"
+	buildRelease    = "release"
 )
 
 // ClientInfo mengekstrak header client info dari Flutter dan menyimpannya ke Gin context.
@@ -33,17 +42,19 @@ func ClientInfo() gin.HandlerFunc {
 		appVersion := strings.TrimSpace(c.GetHeader(HeaderAppVersion))
 		osVersion := strings.TrimSpace(c.GetHeader(HeaderOSVersion))
 
+		// [FIX goconst] Gunakan konstanta, bukan string literal
 		platform := strings.ToLower(strings.TrimSpace(c.GetHeader(HeaderPlatform)))
 		switch platform {
-		case "android", "ios":
+		case platformAndroid, platformIOS:
 			// valid, biarkan
 		default:
-			platform = "unknown"
+			platform = platformUnknown
 		}
 
+		// [FIX goconst] Gunakan konstanta
 		build := strings.ToLower(strings.TrimSpace(c.GetHeader(HeaderBuild)))
-		if build != "debug" {
-			build = "release"
+		if build != buildDebug {
+			build = buildRelease
 		}
 
 		c.Set(CtxAppVersion, appVersion)
@@ -71,12 +82,13 @@ func IsDebugBuild(c *gin.Context) bool {
 		return false
 	}
 
-	return buildStr == "debug"
+	// [FIX goconst] Gunakan konstanta
+	return buildStr == buildDebug
 }
 
 // GetPlatform mengembalikan platform client: "android", "ios", atau "unknown".
 func GetPlatform(c *gin.Context) string {
-	return getStringFromContext(c, CtxPlatform, "unknown")
+	return getStringFromContext(c, CtxPlatform, platformUnknown)
 }
 
 // GetAppVersion mengembalikan versi aplikasi client.
@@ -94,10 +106,11 @@ func GetOSVersion(c *gin.Context) string {
 
 // GetBuildType mengembalikan build type: "debug" atau "release".
 func GetBuildType(c *gin.Context) string {
-	return getStringFromContext(c, CtxBuildType, "release")
+	return getStringFromContext(c, CtxBuildType, buildRelease)
 }
 
-func getStringFromContext(c *gin.Context, key string, fallback string) string {
+// [FIX paramTypeCombine] Gabungkan parameter dengan tipe yang sama
+func getStringFromContext(c *gin.Context, key, fallback string) string {
 	value, exists := c.Get(key)
 	if !exists {
 		return fallback

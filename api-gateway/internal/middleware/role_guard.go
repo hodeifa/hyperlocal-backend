@@ -14,7 +14,7 @@ import (
 // Contoh:
 //
 //	middleware.SetUserRole(c, claims.Role)
-const CtxUserRole = "user_role"
+const CtxUserRole = "role"
 
 // routeRoles adalah daftar route yang dilindungi berdasarkan role.
 //
@@ -51,7 +51,7 @@ var sortedRoutePrefixes = sortedPrefixesFrom(routeRoles)
 // Middleware ini wajib dipasang SETELAH JWTAuth.
 func RoleGuard() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		role := strings.TrimSpace(c.GetString(CtxUserRole))
+		role := strings.TrimSpace(c.GetString(CtxUserRole)) // Sesuaikan dengan yang di-set oleh jwt_auth.go
 		if role == "" {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"error": "unauthorized",

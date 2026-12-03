@@ -212,7 +212,7 @@ func TestFlipProvider_CreateVA_Success(t *testing.T) {
 func TestFlipProvider_CreateVA_APIError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(`{"error": "internal server error"}`)) //nolint:errcheck
+		w.Write([]byte(`{"error": "internal server error"}`)) //nolint:errcheck // tidak diperlukan lint
 	}))
 	defer server.Close()
 
@@ -232,7 +232,7 @@ func TestFlipProvider_CreateVA_APIError(t *testing.T) {
 func TestFlipProvider_CreateVA_InvalidJSON(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusCreated)
-		w.Write([]byte(`{"invalid_json`)) //nolint:errcheck
+		w.Write([]byte(`{"invalid_json`)) //nolint:errcheck // tidak diperlukan lint
 	}))
 	defer server.Close()
 

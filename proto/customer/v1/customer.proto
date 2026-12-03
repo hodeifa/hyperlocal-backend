@@ -4,32 +4,73 @@ package customer.v1;
 
 option go_package = "github.com/hodeifa/hyperlocal-backend/proto/customer/v1;customer";
 
-// CustomerService menangani autentikasi dan profil pelanggan
 service CustomerService {
-  // Register mendaftarkan nomor HP baru dan mengirim OTP.
-  // Stateless: tidak melakukan INSERT ke DB. Pembuatan row customers
-  // ditunda hingga /verify-otp setelah kepemilikan nomor terbukti.
+  // Register mendaftarkan nomor HP baru dan mengirim OTP (stateless)
   rpc Register(RegisterRequest) returns (RegisterResponse);
-
-  // Method lain bisa ditambahkan di sini saat dibutuhkan:
-  // rpc VerifyOTP(VerifyOTPRequest) returns (VerifyOTPResponse);
-  // rpc Login(LoginRequest) returns (LoginResponse);
-  // rpc Refresh(RefreshRequest) returns (RefreshResponse);
+  
+  // VerifyOTP memvalidasi OTP dan generate JWT tokens
+  rpc VerifyOTP(VerifyOTPRequest) returns (VerifyOTPResponse);
+  
+  // RefreshToken melakukan rotasi refresh token
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+  
+  // RevokeAllSessions mencabut semua sesi aktif user
+  rpc RevokeAllSessions(RevokeAllRequest) returns (RevokeAllResponse);
+  
+  // DebugPeekOTP hanya untuk development/testing
+  rpc DebugPeekOTP(DebugPeekOTPRequest) returns (DebugPeekOTPResponse);
 }
 
-// RegisterRequest — hanya menerima nomor HP.
-// Field 'name' sengaja tidak disertakan (reserved) karena:
-// (1) nama diminta di layar terpisah (PATCH /profile) sesuai blueprint-ui.md
-// (2) /register bersifat stateless, tidak ada INSERT ke DB di sini
+// RegisterRequest — hanya menerima nomor HP (stateless, tidak INSERT ke DB)
 message RegisterRequest {
-  string phone_number = 1; // Format E.164, wajib prefix +62 (divalidasi di Gateway)
-  reserved 2; // Bekas field 'name' — jangan dipakai ulang
+  string phone_number = 1; // Format E.164, wajib prefix +62
+  reserved 2;
 }
 
-// RegisterResponse — dikembalikan setelah OTP berhasil dikirim (simulasi di Sprint 4)
 message RegisterResponse {
-  string message = 1;       // Pesan sukses, misal: "OTP berhasil dikirim"
-  bool has_driver_role = 2; // true jika nomor HP juga terdaftar di tabel drivers
-                            // Dipakai Customer App untuk tampilkan banner cross-promo
-                            // "Download Mitra App" (blueprint.md Dual-Role v2.3)
+  string message = 1;
+  bool has_driver_role = 2;
+}
+
+// VerifyOTPRequest
+message VerifyOTPRequest {
+  string phone_number = 1;
+  string otp_code = 2;
+  string device_info = 3;
+}
+
+message VerifyOTPResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int32 expires_in = 3;
+  bool is_new_user = 4;
+  bool has_driver_role = 5;
+}
+
+// RefreshTokenRequest
+message RefreshTokenRequest {
+  string refresh_token = 1;
+  string device_info = 2;
+}
+
+message RefreshTokenResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int32 expires_in = 3;
+}
+
+// RevokeAllRequest
+message RevokeAllRequest {
+  string customer_id = 1;
+}
+
+message RevokeAllResponse {}
+
+// DebugPeekOTPRequest (development only)
+message DebugPeekOTPRequest {
+  string phone_number = 1;
+}
+
+message DebugPeekOTPResponse {
+  string otp_code = 1;
 }

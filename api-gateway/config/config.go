@@ -1,3 +1,4 @@
+// Package config berfungsi untuk konfigurasi di module api gateway
 package config
 
 import (
